@@ -1,0 +1,143 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "@/components/icons";
+
+export interface ShowcaseItem {
+  slug: string;
+  name: string;
+  blurb: string;
+  image: string;
+  tag: string;
+  price: string;
+  compareAt?: string;
+  save?: string;
+  href: string;
+}
+
+/**
+ * The bundle block used to show one fixed product. It now walks through the
+ * selected products on its own, pauses while the visitor is reading (hover or
+ * keyboard focus) and can be moved by swiping or with the small index bars.
+ */
+export function ShowcaseRotator({
+  items,
+  labels,
+}: {
+  items: ShowcaseItem[];
+  labels: { cta: string; all: string; allHref: string; save: string };
+}) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const startX = useRef<number | null>(null);
+  const count = items.length;
+
+  useEffect(() => {
+    if (count < 2 || paused) return;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % count);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, [count, paused]);
+
+  useEffect(() => {
+    const onVisibility = () => setPaused(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  const item = items[index];
+  if (!item) return null;
+
+  const step = (delta: number) => {
+    setIndex((current) => (current + delta + count) % count);
+  };
+
+  return (
+    <section className="shell">
+      <div
+        className="rgb-frame relative grid overflow-hidden bg-ink-soft lg:grid-cols-[1fr_0.9fr]"
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        onPointerDown={(event) => {
+          startX.current = event.clientX;
+        }}
+        onPointerUp={(event) => {
+          if (startX.current === null) return;
+          const distance = event.clientX - startX.current;
+          startX.current = null;
+          if (Math.abs(distance) > 45) step(distance < 0 ? 1 : -1);
+        }}
+        onPointerCancel={() => {
+          startX.current = null;
+        }}
+      >
+        <div className="relative z-10 p-8 md:p-12">
+          <div key={item.slug} className="showcase-in">
+            <p className="eyebrow">{item.tag}</p>
+            <h2 className="mt-4 font-display text-[clamp(1.7rem,3.2vw,2.4rem)] leading-[1.15]">
+              {item.name}
+            </h2>
+            <p className="mt-4 max-w-[420px] text-[13px] leading-[1.95] text-mist">{item.blurb}</p>
+            <div className="mt-6 flex flex-wrap items-baseline gap-3">
+              <span className="font-display text-[22px] tabular-nums">{item.price}</span>
+              {item.compareAt && (
+                <>
+                  <span className="text-[12px] text-dim line-through tabular-nums">{item.compareAt}</span>
+                  {item.save && (
+                    <span className="text-[11px] text-signal">
+                      {labels.save} {item.save}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href={item.href} className="btn btn-primary">
+                {labels.cta}
+                <ArrowRight className="h-4 w-4 rtl-flip" />
+              </Link>
+              <Link href={labels.allHref} className="btn btn-ghost">
+                {labels.all}
+              </Link>
+            </div>
+          </div>
+
+          {count > 1 && (
+            <div className="mt-8 flex items-center gap-2">
+              {items.map((entry, entryIndex) => (
+                <button
+                  key={entry.slug}
+                  type="button"
+                  onClick={() => setIndex(entryIndex)}
+                  aria-label={entry.name}
+                  aria-current={entryIndex === index ? "true" : undefined}
+                  className={`h-[3px] rounded-full transition-all duration-300 ${
+                    entryIndex === index ? "w-10 bg-signal" : "w-5 bg-line hover:bg-dim"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="zoomable relative min-h-[260px] overflow-hidden">
+          <div key={item.slug} className="showcase-in absolute inset-0">
+            <Image
+              src={item.image}
+              alt={item.name}
+              fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-ink-soft via-transparent to-transparent rtl:bg-gradient-to-l" />
+        </div>
+      </div>
+    </section>
+  );
+}

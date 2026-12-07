@@ -54,7 +54,7 @@ export function ProductCard({
           fill
           priority={priority}
           sizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw"
-          className="object-cover transition-transform duration-[900ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+          className="object-cover transition-transform duration-[900ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] group-active:scale-[1.08]"
         />
         {product.badge && (
           <span className="absolute top-3 start-3 border border-white/15 bg-black/60 px-2 py-1 text-[9px] tracking-[0.1em] text-white/85 backdrop-blur">

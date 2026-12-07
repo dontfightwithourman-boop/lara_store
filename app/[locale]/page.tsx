@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Card, Check, ReturnArrow, Shield, Sparkle, Truck } from "@/components/icons";
 import { AimTrack, KeycapWave, LatencyRing, PostureDiagram, ScrollCue, SensorSweep, Waveform } from "@/components/motion";
 import { ProductCard, Rating } from "@/components/product-card";
+import { ShowcaseRotator } from "@/components/showcase-rotator";
 import { categoriesOf, formatPrice } from "@/lib/catalog";
 import { listProducts } from "@/lib/products";
 import { getChrome } from "@/lib/chrome";
@@ -102,6 +103,7 @@ const copy = {
     bundleBody:
       "سه سطحی که مدام لمس می‌کنید، با هم و ارزان‌تر از خرید جدا. هر قطعه جعبه و گارانتی خودش را دارد.",
     bundleCta: "دیدن ست",
+    viewProduct: "دیدن محصول",
     bundleSave: "صرفه‌جویی",
     closingTitle: "یک‌بار درست بخرید.",
     closingBody:
@@ -205,6 +207,7 @@ const copy = {
     bundleBody:
       "The three surfaces you touch constantly, together and cheaper than separately. Each piece keeps its own box and warranty.",
     bundleCta: "See the bundle",
+    viewProduct: "View product",
     bundleSave: "Save",
     closingTitle: "Buy once, properly.",
     closingBody:
@@ -248,6 +251,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     products.find((product) => product.slug === "quiet-setup") ??
     products.find((product) => product.category === "bundles") ??
     products[0];
+
+  // The showcase walks through the ready-made sets first, then the editorial
+  // selection, without repeating a product.
+  const showcasePool = [bundle, ...products.filter((product) => product.category === "bundles"), ...selection]
+    .flatMap((product) => (product ? [product] : []))
+    .filter((product, index, all) => all.findIndex((item) => item.slug === product.slug) === index);
+  const showcase = showcasePool.slice(0, 5).map((product) => ({
+    slug: product.slug,
+    name: product.name,
+    blurb: product.blurb,
+    image: product.images[0],
+    tag: categories.find((category) => category.slug === product.category)?.name ?? t.bundleEyebrow,
+    price: formatPrice(product.price, locale),
+    compareAt: product.compareAt ? formatPrice(product.compareAt, locale) : undefined,
+    save: product.compareAt ? formatPrice(product.compareAt - product.price, locale) : undefined,
+    href: href(locale, `/product/${product.slug}`),
+  }));
 
   return (
     <>
@@ -418,7 +438,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   alt={category.name}
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover opacity-90 transition-all duration-[900ms] group-hover:scale-[1.05] group-hover:opacity-100"
+                  className="object-cover opacity-90 transition-all duration-[900ms] group-hover:scale-[1.08] group-hover:opacity-100 group-active:scale-[1.08]"
                 />
               </div>
               <div className="mt-5 flex items-baseline justify-between">
@@ -608,53 +628,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* Bundle */}
-      {bundle && (
-        <section className="shell">
-          <div className="rgb-frame relative grid overflow-hidden bg-ink-soft lg:grid-cols-[1fr_0.9fr]">
-            <div className="relative z-10 p-8 md:p-12">
-              <p className="eyebrow">{t.bundleEyebrow}</p>
-              <h2 className="mt-4 font-display text-[clamp(1.7rem,3.2vw,2.4rem)] leading-[1.15]">
-                {t.bundleTitle}
-              </h2>
-              <p className="mt-4 max-w-[420px] text-[13px] leading-[1.95] text-mist">{t.bundleBody}</p>
-              <div className="mt-6 flex flex-wrap items-baseline gap-3">
-                <span className="font-display text-[22px] tabular-nums">
-                  {formatPrice(bundle.price, locale)}
-                </span>
-                {bundle.compareAt && (
-                  <>
-                    <span className="text-[12px] text-dim line-through tabular-nums">
-                      {formatPrice(bundle.compareAt, locale)}
-                    </span>
-                    <span className="text-[11px] text-signal">
-                      {t.bundleSave} {formatPrice(bundle.compareAt - bundle.price, locale)}
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link href={href(locale, `/product/${bundle.slug}`)} className="btn btn-primary">
-                  {t.bundleCta}
-                  <ArrowRight className="h-4 w-4 rtl-flip" />
-                </Link>
-                <Link href={href(locale, "/collections/bundles")} className="btn btn-ghost">
-                  {chrome.common.viewAll}
-                </Link>
-              </div>
-            </div>
-            <div className="zoomable relative min-h-[260px] overflow-hidden">
-              <Image
-                src={bundle.images[0]}
-                alt={bundle.name}
-                fill
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-ink-soft via-transparent to-transparent rtl:bg-gradient-to-l" />
-            </div>
-          </div>
-        </section>
+      {/* Bundle / rotating showcase */}
+      {showcase.length > 0 && (
+        <ShowcaseRotator
+          items={showcase}
+          labels={{
+            cta: t.viewProduct,
+            all: chrome.common.viewAll,
+            allHref: href(locale, "/collections/all"),
+            save: t.bundleSave,
+          }}
+        />
       )}
 
       {/* Closing */}
