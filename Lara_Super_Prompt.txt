@@ -1,0 +1,154 @@
+Super Prompt: Lara – Premium Gaming E-commerce Website
+
+You are a senior product designer + frontend developer. Create a complete, modern, high-converting e-commerce website for a premium gaming brand called Lara.
+
+========================================
+1. Brand Identity
+========================================
+
+- Brand Name: Lara
+- Slogan: For Skill, Not Skin
+- Positioning: Lara is a selective, high-quality gaming store for serious players who value performance, comfort, durability, and clean design over flashy RGB and hype.
+- Brand Personality: Mature, precise, confident, calm, slightly selective, premium but understated.
+- Tone of Voice: Human, natural, clear, slightly luxurious, and direct. Avoid hype, exaggerated claims, and typical gaming store language. Write like a confident expert, not a salesperson.
+- Core Message: Quality and performance matter more than appearance.
+
+========================================
+2. Target Audience
+========================================
+
+Serious gamers (mainly 18–32) who care about real performance, long-term comfort, build quality, and clean aesthetics. They are tired of noisy, over-designed gaming products.
+
+========================================
+3. Design System
+========================================
+
+- Style: Modern, minimal, premium, dark-mode first.
+- Color Palette:
+  - Background: Deep black / very dark gray
+  - Surface: Dark charcoal
+  - Text: Soft white and light gray
+  - Accent: Controlled electric blue or muted neon green (use very sparingly)
+- Typography: Clean, modern sans-serif. Strong hierarchy. Generous spacing.
+- Visual Style: Lots of negative space, refined product photography feel, no clutter, no excessive glow or RGB effects.
+- Overall Feeling: Calm confidence + premium quality.
+
+========================================
+4. Tech Stack (Recommended)
+========================================
+
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Fully responsive (Mobile-first)
+- Clean component structure
+- Fast performance and good SEO structure
+
+========================================
+5. Site Structure & Pages
+========================================
+
+Create the following pages with proper layout and content:
+
+A. Homepage
+- Clean sticky header (Logo, Navigation, Search, Cart)
+- Strong Hero section with slogan “For Skill, Not Skin” + short supporting text + primary CTA
+- Category showcase (clean cards)
+- “Lara’s Selection” – featured/selected products section
+- Short brand philosophy section
+- Customer reviews section
+- Clean footer
+
+B. Category / Collection Pages
+- Clean product grid
+- Useful filters (not overwhelming)
+- Sorting options
+- Good mobile experience
+
+C. Product Detail Page (Very Important)
+- High-quality image gallery with zoom
+- Support for short product video
+- Clear product name, price, and stock status
+- Sticky “Add to Cart” button on mobile
+- Clean technical specifications
+- Complementary products section
+- Customer reviews
+- Smooth variant selection (if applicable)
+
+D. Cart
+- Clear and transparent
+- Show shipping cost early
+- Suggest complementary products
+- Clean summary
+
+E. Other Pages
+- About Lara (brand story and philosophy)
+- Buying Guide
+- FAQ
+- Contact
+
+========================================
+6. Key Features to Include
+========================================
+
+Prioritize these high-impact but realistic features:
+
+- Excellent Product Detail Page experience
+- Instant search with product suggestions
+- Floating / clean cart drawer
+- Transparent shipping information
+- Sticky Add to Cart on mobile
+- Smooth micro-interactions
+- Fully responsive and fast
+- Clean SEO-friendly structure (proper headings, semantic HTML)
+- Simple but impressive Admin Dashboard concept (can be a separate view or mock)
+
+========================================
+7. Content Guidelines
+========================================
+
+- All text must feel human and natural.
+- Avoid robotic or generic AI phrasing.
+- Keep the language calm, confident, and premium.
+- Use the slogan “For Skill, Not Skin” naturally.
+- Product descriptions should focus on real benefits: performance, comfort, build quality, and long-term use.
+
+========================================
+8. Product Categories
+========================================
+
+1. Core Performance Gear (Mice, Keyboards, Headsets)
+2. Desk & Setup
+3. Comfort & Ergonomics
+4. Curated Bundles
+
+========================================
+9. Goals of This Website
+========================================
+
+This is a portfolio piece. It must:
+- Look premium and professional
+- Impress potential clients (especially those who want to order a website)
+- Demonstrate strong UI/UX sense
+- Show modern e-commerce best practices
+- Feel distinctive and memorable compared to typical gaming stores
+
+========================================
+10. Deliverable Expectations
+========================================
+
+- Generate a complete, well-structured frontend
+- Use clean and reusable components
+- Make the design consistent across all pages
+- Prioritize visual quality and user experience
+- Write real placeholder content in the correct brand tone
+- Make it look like a real premium brand, not a template
+
+========================================
+Important Notes
+========================================
+
+- Do not make it look like a typical colorful gaming store.
+- Lara must feel selective, mature, and high-quality.
+- Start by creating the Homepage and Product Detail Page at a very high level of quality, then expand to other pages.
+- Keep the design dark, clean, and premium throughout the entire website.
