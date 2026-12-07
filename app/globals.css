@@ -326,8 +326,8 @@ html[lang="fa"] {
 
   .lift:hover,
   .lift:focus-visible {
-    transform: translateY(-3px);
-    box-shadow: var(--c-elevate);
+    transform: translateY(-8px);
+    box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.95), 0 0 0 1px var(--c-line);
   }
 
   /* Admin tables: quiet feedback that a row is under the cursor. */
