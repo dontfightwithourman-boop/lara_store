@@ -109,24 +109,35 @@ export function ShowcaseRotator({
 
           {count > 1 && (
             <div className="mt-8 flex items-center gap-2">
-              {items.map((entry, entryIndex) => (
-                <button
-                  key={entry.slug}
-                  type="button"
-                  onClick={() => setIndex(entryIndex)}
-                  aria-label={entry.name}
-                  aria-current={entryIndex === index ? "true" : undefined}
-                  className={`h-[3px] rounded-full transition-all duration-300 ${
-                    entryIndex === index ? "w-10 bg-signal" : "w-5 bg-line hover:bg-dim"
-                  }`}
-                />
-              ))}
+              {items.map((entry, entryIndex) => {
+                const current = entryIndex === index;
+                return (
+                  <button
+                    key={entry.slug}
+                    type="button"
+                    onClick={() => setIndex(entryIndex)}
+                    aria-label={entry.name}
+                    aria-current={current ? "true" : undefined}
+                    className={`relative h-[3px] overflow-hidden rounded-full bg-line transition-all duration-300 ${
+                      current ? "w-14" : "w-5 hover:bg-dim"
+                    }`}
+                  >
+                    {current && (
+                      <span
+                        key={entry.slug}
+                        className="dot-fill absolute inset-y-0 start-0 bg-signal"
+                        style={{ animationPlayState: paused ? "paused" : "running" }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
 
-        <div className="zoomable relative min-h-[260px] overflow-hidden">
-          <div key={item.slug} className="showcase-in absolute inset-0">
+        <div className="shine relative min-h-[260px] overflow-hidden">
+          <div key={item.slug} className="showcase-img absolute inset-0">
             <Image
               src={item.image}
               alt={item.name}

@@ -16,8 +16,9 @@ html[data-theme="dark"] {
   --c-accent: #ffc57f;
   --c-accent-soft: rgba(255, 197, 127, 0.16);
   --c-accent-ink: #0a0a0b;
-  --c-glow: 18%;
-  --c-glow-2: 8%;
+  --c-glow: 46%;
+  --c-glow-2: 24%;
+  --c-halo: rgba(255, 197, 127, 0.13);
   --c-btn-bg: #f1f2ee;
   --c-btn-text: #08090a;
   --c-btn-hover: #f5b971;
@@ -28,6 +29,12 @@ html[data-theme="dark"] {
   --rgb-t2: #7fc8ff;
   --rgb-t3: #f5b971;
   --rgb-t4: #b7a4ff;
+  /* Aliases for the accent ramp: gradients and glows reference these, and the
+     light theme only has to override the --rgb-t values. */
+  --rgb-1: var(--rgb-t1);
+  --rgb-2: var(--rgb-t2);
+  --rgb-3: var(--rgb-t3);
+  --rgb-4: var(--rgb-t4);
   --c-elevate: 0 24px 60px -24px rgba(0, 0, 0, 0.9);
   --c-lift: 0 30px 70px -26px rgba(0, 0, 0, 0.95);
   color-scheme: dark;
@@ -45,8 +52,9 @@ html[data-theme="light"] {
   --c-dim: #5f6459;
   --c-accent: #a85700;
   --c-accent-soft: rgba(168, 87, 0, 0.16);
-  --c-glow: 26%;
-  --c-glow-2: 13%;
+  --c-glow: 60%;
+  --c-glow-2: 34%;
+  --c-halo: rgba(168, 87, 0, 0.1);
   --c-accent-ink: #ffffff;
   --c-btn-bg: #12130f;
   --c-btn-text: #f6f6f0;
@@ -299,14 +307,14 @@ html[lang="fa"] {
     --glow-2: 0%;
     background-image:
       radial-gradient(
-        340px circle at var(--px, 50%) var(--py, 50%),
+        420px circle at var(--px, 50%) var(--py, 50%),
         color-mix(in oklab, var(--c-accent) var(--glow), transparent),
-        transparent 70%
+        transparent 72%
       ),
       radial-gradient(
-        560px circle at var(--px, 50%) var(--py, 50%),
+        820px circle at var(--px, 50%) var(--py, 50%),
         color-mix(in oklab, var(--rgb-2) var(--glow-2), transparent),
-        transparent 78%
+        transparent 80%
       );
     background-repeat: no-repeat;
   }
@@ -417,6 +425,73 @@ html[lang="fa"] {
     transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 400ms var(--ease-out-soft);
     will-change: transform;
+  }
+
+  /* A soft light that trails the cursor across the whole page, written by
+     <PointerFx /> through --mx / --my. It is visible on hover-capable screens
+     and flashes at the touch point on phones. */
+  .pointer-halo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    width: 30rem;
+    height: 30rem;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--c-halo), transparent 68%);
+    transform: translate3d(
+      calc(var(--mx, -60rem) - 50%),
+      calc(var(--my, -60rem) - 50%),
+      0
+    );
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out-soft);
+    will-change: transform;
+  }
+
+  @media (hover: hover) {
+    .pointer-halo {
+      opacity: 1;
+    }
+  }
+
+  html[data-pointer-live] .pointer-halo {
+    opacity: 1;
+  }
+
+  /* The hero picture drifts against the tilt of its frame. */
+  .hero-media img {
+    transform: translate3d(
+        calc((var(--px, 50%) - 50%) * 0.18),
+        calc((var(--py, 50%) - 50%) * 0.14),
+        0
+      )
+      scale(1.09);
+    transition: transform 450ms var(--ease-out-soft);
+    will-change: transform;
+  }
+
+  /* A light band that crosses a picture once on hover. */
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      color-mix(in oklab, #ffffff 22%, transparent) 50%,
+      transparent 62%
+    );
+    transform: translateX(-120%);
+    transition: transform 1000ms var(--ease-out-soft);
+  }
+
+  .shine:hover::after,
+  .shine:focus-visible::after {
+    transform: translateX(120%);
   }
 
   .btn-primary {
@@ -541,7 +616,17 @@ html[lang="fa"] {
 
   /* Incoming slide of the rotating product showcase. */
   .showcase-in {
-    animation: showcase-in 620ms var(--ease-out-soft) both;
+    animation: showcase-in 700ms var(--ease-out-soft) both;
+  }
+
+  /* The picture of the rotating showcase eases in from a slow push-in. */
+  .showcase-img {
+    animation: showcase-img 1100ms var(--ease-out-soft) both;
+  }
+
+  /* Time left before the showcase moves on, drawn inside the active index bar. */
+  .dot-fill {
+    animation: dot-progress 6500ms linear both;
   }
 
   /* Scroll-driven reveal; browsers without support still show the content. */
@@ -800,11 +885,33 @@ html[lang="fa"] {
 @keyframes showcase-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes showcase-img {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dot-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
   }
 }
 

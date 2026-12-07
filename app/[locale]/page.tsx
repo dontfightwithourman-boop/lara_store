@@ -39,9 +39,9 @@ const copy = {
       { label: "گارانتی", value: "۱۸ ماه" },
       { label: "امتیاز خریداران", value: "۴٫۸ / ۵" },
     ],
-    heroTag: "ست آرام · ۲۳٬۴۰۰٬۰۰۰ تومان",
+    heroTag: "کارگاه لارا · تهران",
     inFrame: "در قاب",
-    inFrameValue: "Wooting 60HE+ · G Pro X Superlight 2 · Gigantus V2",
+    inFrameValue: "یک میز، نور غیرمستقیم و کسی که تمرین می‌کند",
     promiseHeading: "چهار قولی که روی همهٔ سفارش‌ها هست",
     marquee: [
       "دویست ساعت تست پیش از عرضه",
@@ -143,9 +143,9 @@ const copy = {
       { label: "Warranty", value: "18 months" },
       { label: "Rated", value: "4.8 / 5" },
     ],
-    heroTag: "The Quiet Setup · 23,400,000 T",
+    heroTag: "The Lara bench · Tehran",
     inFrame: "In the frame",
-    inFrameValue: "Wooting 60HE+ · G Pro X Superlight 2 · Gigantus V2",
+    inFrameValue: "A desk, indirect light and someone putting in the hours",
     promiseHeading: "Four promises on every order",
     marquee: [
       "200 hours of testing",
@@ -337,14 +337,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="fade-in relative">
             <div
               data-tilt
-              className="rgb-frame glow-ring zoomable relative aspect-[4/4.6] w-full overflow-hidden bg-surface scan"
+              className="rgb-frame glow-ring hero-media relative aspect-[4/4.6] w-full overflow-hidden bg-surface scan"
             >
               <Image
-                src="/images/hero.jpg"
+                src="/images/hero-desk.jpg"
                 alt={
                   locale === "fa"
-                    ? "کیبورد Wooting 60HE+ و ماوس G Pro X Superlight 2 روی پد Gigantus V2 در نور کم"
-                    : "A Wooting 60HE+ keyboard and G Pro X Superlight 2 mouse on a Gigantus V2 mat in low light"
+                    ? "کاربری پشت میز بازی در شب، با چراغ رومیزی گرم و نور آبی و بنفش مانیتور"
+                    : "A player at a gaming desk at night, lit by a warm lamp and the teal-to-magenta glow of a monitor"
                 }
                 fill
                 priority
@@ -424,7 +424,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-px border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
+        <div className="reveal mt-10 grid gap-px border border-line-soft bg-line-soft sm:grid-cols-2 lg:grid-cols-4">
           {categories.map((category) => (
             <Link
               key={category.slug}
@@ -432,7 +432,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               className="spotlight group relative flex flex-col bg-ink p-5 transition-colors duration-300 hover:bg-surface/60"
             >
               <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px scale-x-0 bg-gradient-to-r from-rgb-2 via-rgb-3 to-rgb-1 transition-transform duration-500 group-hover:scale-x-100" />
-              <div className="relative aspect-[16/11] overflow-hidden bg-surface">
+              <div className="shine relative aspect-[16/11] overflow-hidden bg-surface">
                 <Image
                   src={category.image}
                   alt={category.name}
@@ -463,7 +463,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
         <div className="shell relative grid items-center gap-10 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-24">
           <div className="relative">
-            <div className="zoomable relative aspect-[16/10] overflow-hidden border border-line">
+            <div data-tilt className="zoomable shine relative aspect-[16/10] overflow-hidden border border-line">
               <Image
                 src="/images/rgb-setup.jpg"
                 alt={
@@ -519,7 +519,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className="max-w-[300px] text-[13px] leading-relaxed text-mist">{t.selectionLead}</p>
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="reveal mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {selection.map((product, index) => (
             <ProductCard key={product.slug} product={product} priority={index === 0} />
           ))}
@@ -544,7 +544,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* Philosophy */}
       <section className="shell grid items-center gap-12 py-20 md:py-28 lg:grid-cols-2 lg:gap-20">
-        <div className="zoomable relative aspect-[4/3] overflow-hidden bg-surface">
+        <div className="zoomable shine relative aspect-[4/3] overflow-hidden bg-surface">
           <Image
             src="/images/about.jpg"
             alt={
@@ -585,7 +585,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <h2 className="mt-4 max-w-[560px] font-display text-[clamp(1.7rem,3.4vw,2.4rem)] leading-[1.15]">
             {t.trustTitle}
           </h2>
-          <div className="mt-10 grid gap-px border border-line-soft bg-line-soft md:grid-cols-3">
+          <div className="reveal mt-10 grid gap-px border border-line-soft bg-line-soft md:grid-cols-3">
             {t.trust.map((item, index) => {
               const Glyph = [SensorSweep, Waveform, PostureDiagram][index];
               return (
@@ -613,7 +613,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
           <Rating value={4.8} count={1140} />
         </div>
-        <div className="mt-10 grid gap-px border border-line-soft bg-line-soft md:grid-cols-3">
+        <div className="reveal mt-10 grid gap-px border border-line-soft bg-line-soft md:grid-cols-3">
           {t.testimonials.map((item) => (
             <figure key={item.name} className="spotlight flex flex-col justify-between bg-ink p-6">
               <blockquote className="text-[13.5px] leading-[2] text-mist">

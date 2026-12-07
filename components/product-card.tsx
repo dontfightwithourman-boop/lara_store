@@ -47,7 +47,7 @@ export function ProductCard({
       className="spotlight lift group relative flex flex-col border border-line-soft bg-ink-soft hover:border-line"
     >
       <span className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px scale-x-0 bg-gradient-to-r from-rgb-1 via-rgb-3 to-rgb-2 transition-transform duration-500 group-hover:scale-x-100" />
-      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+      <div className="shine relative aspect-[4/5] overflow-hidden bg-surface">
         <Image
           src={product.images[0]}
           alt={`${product.name} — ${product.kind}`}
