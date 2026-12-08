@@ -18,7 +18,10 @@ html[data-theme="dark"] {
   --c-accent-ink: #0a0a0b;
   --c-glow: 46%;
   --c-glow-2: 24%;
-  --c-halo: rgba(255, 197, 127, 0.13);
+  --c-halo-1: rgba(139, 122, 255, 0.1);
+  --c-halo-2: rgba(94, 214, 255, 0.075);
+  --c-halo-ring: rgba(214, 198, 255, 0.5);
+  --c-halo-core: rgba(255, 214, 164, 0.9);
   --c-btn-bg: #f1f2ee;
   --c-btn-text: #08090a;
   --c-btn-hover: #f5b971;
@@ -37,38 +40,49 @@ html[data-theme="dark"] {
   --rgb-4: var(--rgb-t4);
   --c-elevate: 0 24px 60px -24px rgba(0, 0, 0, 0.9);
   --c-lift: 0 30px 70px -26px rgba(0, 0, 0, 0.95);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 18px 45px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
+/* Warm paper palette: the store's default look. Tokens keep every surface on
+   the same paper → card → line ramp so components inherit it automatically. */
 html[data-theme="light"] {
-  --c-bg: #f7f7f1;
+  --c-bg: #faf7f2;
   --c-bg-soft: #ffffff;
   --c-surface: #ffffff;
-  --c-surface-2: #ececdf;
-  --c-line: #cfcfbf;
-  --c-line-soft: #e5e5da;
-  --c-text: #12130f;
-  --c-muted: #555a4f;
-  --c-dim: #5f6459;
-  --c-accent: #a85700;
-  --c-accent-soft: rgba(168, 87, 0, 0.16);
-  --c-glow: 60%;
-  --c-glow-2: 34%;
-  --c-halo: rgba(168, 87, 0, 0.1);
+  --c-surface-2: #f2ebe4;
+  --c-line: #e8ded6;
+  --c-line-soft: #f0e7df;
+  --c-text: #181411;
+  --c-muted: #6b625c;
+  --c-dim: #7a6f68;
+  /* Slightly deeper than the doc's #B45309 so small amber text also clears
+     4.5:1 on the tinted (signal-soft) badges, not just on paper. */
+  --c-accent: #a04a06;
+  --c-accent-soft: rgba(160, 74, 6, 0.12);
+  --c-glow: 55%;
+  --c-glow-2: 30%;
+  --c-halo-1: rgba(88, 52, 190, 0.13);
+  --c-halo-2: rgba(8, 105, 130, 0.1);
+  --c-halo-ring: rgba(72, 42, 150, 0.48);
+  --c-halo-core: rgba(160, 74, 6, 0.85);
   --c-accent-ink: #ffffff;
-  --c-btn-bg: #12130f;
-  --c-btn-text: #f6f6f0;
-  --c-btn-hover: #8a5300;
+  --c-btn-bg: #181411;
+  --c-btn-text: #fdf9f4;
+  --c-btn-hover: #8f3f00;
   --c-btn-hover-text: #ffffff;
-  --c-scrim: 10 11 9;
+  --c-scrim: 24 20 17;
   --rgb-opacity: 0.85;
   /* Deeper stops keep the gradient headline readable on paper. */
-  --rgb-t1: #b3005e;
-  --rgb-t2: #0e6f8f;
-  --rgb-t3: #8a5300;
+  --rgb-t1: #a1004f;
+  --rgb-t2: #0b6076;
+  --rgb-t3: #a34700;
   --rgb-t4: #5b21b6;
-  --c-elevate: 0 24px 50px -30px rgba(20, 24, 12, 0.45);
-  --c-lift: 0 26px 52px -26px rgba(28, 34, 16, 0.4);
+  --c-elevate: 0 18px 45px rgba(24, 20, 17, 0.1);
+  --c-lift: 0 18px 45px rgba(24, 20, 17, 0.12);
+  --shadow-card: 0 12px 30px rgba(24, 20, 17, 0.08);
+  --shadow-card-hover: 0 18px 45px rgba(24, 20, 17, 0.12);
   color-scheme: light;
 }
 
@@ -94,6 +108,15 @@ html[data-theme="light"] {
 
   --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 20px;
+  --radius-btn: 14px;
+  --radius-input: 12px;
+  --radius-modal: 24px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 12px 30px rgba(24, 20, 17, 0.08);
+  --shadow-card-hover: 0 18px 45px rgba(24, 20, 17, 0.12);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -145,6 +168,8 @@ html[lang="fa"] {
   /* Arabic script must not be letter-spaced and needs more leading. */
   html[lang="fa"] body {
     letter-spacing: 0;
+    /* Persian needs more leading than Latin at the same size. */
+    line-height: 1.7;
   }
 
   html[lang="fa"] h1,
@@ -280,7 +305,7 @@ html[lang="fa"] {
     font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.02em;
-    border-radius: 2px;
+    border-radius: var(--radius-btn);
     position: relative;
     overflow: hidden;
     transition:
@@ -427,37 +452,70 @@ html[lang="fa"] {
     will-change: transform;
   }
 
-  /* A soft light that trails the cursor across the whole page, written by
-     <PointerFx /> through --mx / --my. It is visible on hover-capable screens
-     and flashes at the touch point on phones. */
+  /* One ring and one dot: no extra layers, no looping animation. The ring
+     follows the pointer with a short trail and shrinks on press. */
   .pointer-halo {
     position: fixed;
     top: 0;
     left: 0;
     z-index: 30;
-    width: 30rem;
-    height: 30rem;
-    border-radius: 9999px;
+    width: 2.5rem;
+    height: 2.5rem;
     pointer-events: none;
-    background: radial-gradient(circle, var(--c-halo), transparent 68%);
+    border-radius: 9999px;
     transform: translate3d(
-      calc(var(--mx, -60rem) - 50%),
-      calc(var(--my, -60rem) - 50%),
+      calc(var(--mx, -10rem) - 50%),
+      calc(var(--my, -10rem) - 50%),
       0
     );
+    scale: var(--halo-scale, 1);
     opacity: 0;
-    transition: opacity 500ms var(--ease-out-soft);
     will-change: transform;
+    transition: scale 160ms var(--ease-out-soft), opacity 240ms linear;
+  }
+
+  /* The ring is a single border plus a soft inner glow — cheaper than a
+     drop-shadow filter, which would be recomputed on every frame. */
+  .pointer-halo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in oklab, var(--c-halo-ring) 70%, transparent);
+    border-radius: 9999px;
+    box-shadow: inset 0 0 12px -6px var(--c-halo-ring);
+  }
+
+  .pointer-halo::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.25rem;
+    height: 0.25rem;
+    margin: -0.125rem 0 0 -0.125rem;
+    border-radius: 9999px;
+    background: var(--c-halo-core);
+    box-shadow: 0 0 8px 1px color-mix(in oklab, var(--c-halo-core) 45%, transparent);
   }
 
   @media (hover: hover) {
     .pointer-halo {
-      opacity: 1;
+      opacity: 0.9;
+    }
+  }
+
+  @media (hover: none), (prefers-reduced-motion: reduce) {
+    .pointer-halo {
+      display: none;
     }
   }
 
   html[data-pointer-live] .pointer-halo {
     opacity: 1;
+  }
+
+  html[data-pointer-press] .pointer-halo {
+    --halo-scale: 0.85;
   }
 
   /* The hero picture drifts against the tilt of its frame. */
@@ -543,9 +601,9 @@ html[lang="fa"] {
 
   .field {
     width: 100%;
-    background-color: transparent;
+    background-color: var(--c-bg-soft);
     border: 1px solid var(--c-line);
-    border-radius: 2px;
+    border-radius: var(--radius-input);
     padding: 0.85rem 1rem;
     font-size: 0.875rem;
     color: var(--c-text);
@@ -565,6 +623,7 @@ html[lang="fa"] {
   .panel {
     background-color: var(--c-bg-soft);
     border: 1px solid var(--c-line-soft);
+    border-radius: var(--radius-card);
   }
 
   .chip {
@@ -594,7 +653,7 @@ html[lang="fa"] {
     color: var(--c-text);
     font-size: 0.6875rem;
     padding: 0.4rem 0.6rem;
-    border-radius: 2px;
+    border-radius: 10px;
   }
 
   .select-quiet:focus {
@@ -760,6 +819,23 @@ html[lang="fa"] {
     filter: blur(70px);
     opacity: calc(var(--rgb-opacity) * 0.4);
     animation: drift 18s ease-in-out infinite alternate;
+  }
+
+  /* On paper the colour washes read as stains, so they stay barely visible. */
+  html[data-theme="light"] .aurora span {
+    opacity: 0.13;
+  }
+
+  /* The mobile filter sheet is touch-first, so its controls get finger-sized. */
+  [data-filter-sheet] .select-quiet {
+    height: 2.75rem;
+    font-size: 0.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  [data-filter-sheet] [aria-pressed] {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
   }
 
   .scan::after {

@@ -339,7 +339,10 @@ export function AdminDashboard({ locale, adminName }: { locale: Locale; adminNam
     try {
       const response = await fetch("/api/admin/orders", { cache: "no-store" });
       handleAuth(response.status);
-      if (!response.ok) return;
+      if (!response.ok) {
+        setFailed(t.failed);
+        return;
+      }
       const data = (await response.json()) as { orders: AdminOrder[] };
       setOrders(data.orders);
     } catch {
@@ -351,7 +354,10 @@ export function AdminDashboard({ locale, adminName }: { locale: Locale; adminNam
     try {
       const response = await fetch("/api/admin/reviews", { cache: "no-store" });
       handleAuth(response.status);
-      if (!response.ok) return;
+      if (!response.ok) {
+        setFailed(t.failed);
+        return;
+      }
       const data = (await response.json()) as { reviews: AdminReview[] };
       setReviews(data.reviews);
     } catch {
@@ -363,7 +369,10 @@ export function AdminDashboard({ locale, adminName }: { locale: Locale; adminNam
     try {
       const response = await fetch("/api/admin/feedback", { cache: "no-store" });
       handleAuth(response.status);
-      if (!response.ok) return;
+      if (!response.ok) {
+        setFailed(t.failed);
+        return;
+      }
       const data = (await response.json()) as { messages: AdminMessage[] };
       setMessages(data.messages);
     } catch {
@@ -440,7 +449,12 @@ export function AdminDashboard({ locale, adminName }: { locale: Locale; adminNam
           current ? current.map((review) => (review.id === id ? { ...review, status } : review)) : current,
         );
         void loadStats();
+      } else {
+        handleAuth(response.status);
+        setFailed(t.failed);
       }
+    } catch {
+      setFailed(t.error);
     } finally {
       setBusyId(null);
     }
@@ -459,7 +473,12 @@ export function AdminDashboard({ locale, adminName }: { locale: Locale; adminNam
           current ? current.map((message) => (message.id === id ? { ...message, status } : message)) : current,
         );
         void loadStats();
+      } else {
+        handleAuth(response.status);
+        setFailed(t.failed);
       }
+    } catch {
+      setFailed(t.error);
     } finally {
       setBusyId(null);
     }

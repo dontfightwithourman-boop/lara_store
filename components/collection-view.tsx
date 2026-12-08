@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/product-card";
+import { Close } from "@/components/icons";
 import { useShop } from "@/components/shop-provider";
 import { categoriesOf, toLocaleDigits } from "@/lib/catalog";
 import type { CategorySlug } from "@/lib/types";
+import { normalizeSearch } from "@/lib/search";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "rating";
 
@@ -19,6 +21,7 @@ export function CollectionView({ initialCategory }: { initialCategory: CategoryS
   const [band, setBand] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const categories = categoriesOf(locale);
   const all = products;
@@ -39,19 +42,18 @@ export function CollectionView({ initialCategory }: { initialCategory: CategoryS
 
   const visible = useMemo(() => {
     const activeBand = priceBands.find((item) => item.id === band) ?? priceBands[0];
-    const needle = query.toLowerCase();
+    const needle = normalizeSearch(query);
 
-    let list =
-      category === "all" ? all : all.filter((product) => product.category === category);
+    let list = category === "all" ? all : all.filter((product) => product.category === category);
 
     list = list.filter((product) => {
       if (inStockOnly && product.stock === 0) return false;
       if (product.price < activeBand.min) return false;
       if (activeBand.max !== Infinity && product.price > activeBand.max) return false;
       if (needle) {
-        const haystack = [product.name, product.kind, product.tagline, product.blurb, ...product.tags]
-          .join(" ")
-          .toLowerCase();
+        const haystack = normalizeSearch(
+          [product.name, product.kind, product.tagline, product.blurb, ...product.tags].join(" "),
+        );
         if (!haystack.includes(needle)) return false;
       }
       return true;
@@ -65,12 +67,86 @@ export function CollectionView({ initialCategory }: { initialCategory: CategoryS
       case "rating":
         return [...list].sort((a, b) => b.rating - a.rating);
       default:
-        return list;
+        return [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category, band, sort, inStockOnly, query, all]);
 
   const activeFilters = band !== "all" || inStockOnly || query !== "";
+
+  // The sheet is modal, so Escape closes it and the page behind cannot scroll.
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFiltersOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const original = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = original;
+    };
+  }, [filtersOpen]);
+
+  const resetFilters = () => {
+    setBand("all");
+    setInStockOnly(false);
+    setCategory(initialCategory);
+  };
+
+  const filterControls = (
+    <>
+      <label className="flex items-center gap-2 text-[11px] text-mist">
+        <span>{chrome.filters.price}</span>
+        <select
+          value={band}
+          onChange={(event) => setBand(event.target.value)}
+          className="select-quiet"
+        >
+          {priceBands.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex items-center gap-2 text-[11px] text-mist">
+        <span>{chrome.filters.sort}</span>
+        <select
+          value={sort}
+          onChange={(event) => setSort(event.target.value as SortKey)}
+          className="select-quiet"
+        >
+          {sortOptions.map((option) => (
+            <option key={option.key} value={option.key}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <button
+        type="button"
+        onClick={() => setInStockOnly((value) => !value)}
+        aria-pressed={inStockOnly}
+        className="rounded-pill border border-line px-3 py-1.5 text-[11px] text-mist transition-colors hover:border-mist/40 hover:text-chalk aria-pressed:border-signal aria-pressed:text-signal"
+      >
+        {chrome.filters.inStock}
+      </button>
+
+      {activeFilters && (
+        <button
+          type="button"
+          onClick={resetFilters}
+          className="text-[11px] text-dim underline decoration-line underline-offset-4 transition-colors hover:text-chalk"
+        >
+          {chrome.filters.reset}
+        </button>
+      )}
+    </>
+  );
 
   return (
     <div>
@@ -97,64 +173,21 @@ export function CollectionView({ initialCategory }: { initialCategory: CategoryS
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-[11px] text-mist">
-            <span className="hidden sm:inline">{chrome.filters.price}</span>
-            <select
-              value={band}
-              onChange={(event) => setBand(event.target.value)}
-              className="select-quiet"
-            >
-              {priceBands.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="hidden flex-wrap items-center gap-3 lg:flex">{filterControls}</div>
 
-          <label className="flex items-center gap-2 text-[11px] text-mist">
-            <span className="hidden sm:inline">{chrome.filters.sort}</span>
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
-              className="select-quiet"
-            >
-              {sortOptions.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <button
-            type="button"
-            onClick={() => setInStockOnly((value) => !value)}
-            aria-pressed={inStockOnly}
-            className="border border-line px-2.5 py-1.5 text-[11px] text-mist transition-colors hover:border-mist/40 hover:text-chalk aria-pressed:border-signal aria-pressed:text-signal"
-          >
-            {chrome.filters.inStock}
-          </button>
-
-          {activeFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                setBand("all");
-                setInStockOnly(false);
-                setCategory(initialCategory);
-              }}
-              className="text-[11px] text-dim underline decoration-line underline-offset-4 transition-colors hover:text-chalk"
-            >
-              {chrome.filters.reset}
-            </button>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(true)}
+          aria-expanded={filtersOpen}
+          className="flex h-11 items-center justify-center gap-2 rounded-btn border border-line text-[12px] text-chalk lg:hidden"
+        >
+          {chrome.filters.open}
+          {activeFilters && <span className="h-1.5 w-1.5 rounded-full bg-signal" />}
+        </button>
       </div>
 
       <div className="mt-4 flex items-center justify-between">
-        <p className="text-[11px] text-dim">
+        <p className="text-[11px] text-dim" aria-live="polite">
           {toLocaleDigits(visible.length, locale)} {chrome.common.products}
           {query && (
             <>
@@ -172,14 +205,13 @@ export function CollectionView({ initialCategory }: { initialCategory: CategoryS
       </div>
 
       {visible.length === 0 ? (
-        <div className="mt-10 border border-line-soft p-12 text-center">
+        <div className="mt-10 rounded-card border border-line-soft bg-surface p-12 text-center shadow-[var(--shadow-card)]">
           <p className="font-display text-[20px] text-chalk">{chrome.filters.emptyTitle}</p>
           <p className="mt-2 text-[13px] text-mist">{chrome.filters.emptyBody}</p>
           <button
             type="button"
             onClick={() => {
-              setBand("all");
-              setInStockOnly(false);
+              resetFilters();
               setCategory("all");
               setSort("featured");
             }}
@@ -189,10 +221,50 @@ export function CollectionView({ initialCategory }: { initialCategory: CategoryS
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((product, index) => (
             <ProductCard key={product.slug} product={product} priority={index < 4} />
           ))}
+        </div>
+      )}
+
+      {filtersOpen && (
+        <div className="fixed inset-0 z-[75] lg:hidden">
+          <button
+            type="button"
+            aria-label={chrome.actions.close}
+            onClick={() => setFiltersOpen(false)}
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={chrome.filters.open}
+            data-filter-sheet
+            className="absolute inset-x-0 bottom-0 rounded-t-[24px] border-t border-line bg-ink-soft px-5 pb-6 pt-4 shadow-[var(--shadow-card-hover)]"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-[15px]">{chrome.filters.open}</h2>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-pill text-mist hover:bg-surface hover:text-chalk"
+                aria-label={chrome.actions.close}
+              >
+                <Close className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-4">{filterControls}</div>
+
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className="btn btn-primary mt-6 w-full"
+            >
+              {chrome.filters.showResults} · {toLocaleDigits(visible.length, locale)}
+            </button>
+          </aside>
         </div>
       )}
     </div>

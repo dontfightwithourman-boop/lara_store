@@ -1,16 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { lineId, useCart } from "@/components/cart-provider";
 import { useShop } from "@/components/shop-provider";
-import { ArrowRight, Check, Shield } from "@/components/icons";
+import { ArrowRight, Check, Shield, Truck } from "@/components/icons";
 import type { AccountCopy } from "@/lib/account-copy";
 import { formatPrice, toLocaleDigits } from "@/lib/catalog";
 import type { Locale } from "@/lib/types";
 
 type Payment = "gateway" | "snappay" | "cod";
 type Shipping = "pishtaz" | "tipax" | "courier";
+
+/** One key per checkout attempt, so a retried submit resolves to the first order. */
+function newIdempotencyKey() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
 interface PlacedOrder {
   number: string;
@@ -45,14 +53,60 @@ export function CheckoutForm({
   const [payment, setPayment] = useState<Payment>("gateway");
   const [shippingMethod, setShippingMethod] = useState<Shipping>("pishtaz");
   const [pending, setPending] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const pendingRef = useRef(false);
+  const idempotencyKey = useRef(newIdempotencyKey());
   const [error, setError] = useState<string | null>(null);
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
 
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((current) => ({ ...current, [key]: event.target.value }));
 
+  const FIELD_ORDER = ["name", "phone", "city", "address", "postal"] as const;
+
+  function asciiDigits(value: string) {
+    return value.replace(/[\u06f0-\u06f9\u0660-\u0669]/g, (digit) => {
+      const code = digit.charCodeAt(0);
+      return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+    });
+  }
+
+  /** Fields are checked here so each message can sit under its own input. */
+  function validate(values: typeof form) {
+    const found: Record<string, string> = {};
+    if (values.name.trim().length < 2) found.name = copy.fields.name;
+
+    const phone = asciiDigits(values.phone)
+      .replace(/[^\d]/g, "")
+      .replace(/^0098/, "0")
+      .replace(/^98(?=9\d{9}$)/, "0");
+    if (!/^09\d{9}$/.test(phone)) found.phone = copy.fields.phone;
+
+    if (values.city.trim().length < 2) found.city = copy.fields.city;
+    if (values.address.trim().length < 10) found.address = copy.fields.address;
+
+    const postal = asciiDigits(values.postalCode).replace(/\D/g, "");
+    if (postal !== "" && !/^\d{10}$/.test(postal)) found.postal = copy.fields.postal;
+
+    return found;
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // State updates are async, so a fast double submit is blocked by the ref.
+    if (pendingRef.current) return;
+
+    const found = validate(form);
+    if (Object.keys(found).length > 0) {
+      setFieldErrors(found);
+      setError(null);
+      const first = FIELD_ORDER.find((key) => found[key]);
+      if (first) document.getElementById(`checkout-${first}`)?.focus();
+      return;
+    }
+
+    pendingRef.current = true;
+    setFieldErrors({});
     setError(null);
     setPending(true);
 
@@ -61,6 +115,7 @@ export function CheckoutForm({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          idempotencyKey: idempotencyKey.current,
           items: lines.map((line) => ({
             slug: line.slug,
             variant: line.variant,
@@ -83,20 +138,29 @@ export function CheckoutForm({
       const data = (await response.json().catch(() => ({}))) as {
         order?: PlacedOrder;
         error?: string;
+        field?: string;
       };
 
       if (!response.ok || !data.order) {
         const code = data.error ?? "generic";
-        setError(copy.errors[code as keyof typeof copy.errors] ?? copy.errors.generic);
+        const message = copy.errors[code as keyof typeof copy.errors] ?? copy.errors.generic;
+        setError(message);
+        if (data.field && FIELD_ORDER.includes(data.field as (typeof FIELD_ORDER)[number])) {
+          setFieldErrors({ [data.field]: message });
+          document.getElementById(`checkout-${data.field}`)?.focus();
+        }
         return;
       }
 
       setPlaced(data.order);
       clear();
+      // The cart is gone, so the next checkout starts with a fresh key.
+      idempotencyKey.current = newIdempotencyKey();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setError(copy.errors.network);
     } finally {
+      pendingRef.current = false;
       setPending(false);
     }
   }
@@ -140,6 +204,22 @@ export function CheckoutForm({
               </li>
             ))}
           </ul>
+
+          <div className="mt-5 space-y-2 border-t border-line-soft pt-4 text-[11px] leading-relaxed text-mist">
+            <p className="flex items-center gap-2">
+              <Truck className="h-3.5 w-3.5 shrink-0 text-signal" />
+              {chrome.pdp.shipsFrom}
+            </p>
+            <p className="flex items-center gap-2">
+              <Shield className="h-3.5 w-3.5 shrink-0 text-signal" />
+              {chrome.trust.support}
+              {settings.supportPhone ? (
+                <span dir="ltr" className="tabular-nums">
+                  {settings.supportPhone}
+                </span>
+              ) : null}
+            </p>
+          </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={path(prefill ? "/account" : "/collections/all")} className="btn btn-primary">
@@ -194,28 +274,52 @@ export function CheckoutForm({
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_0.85fr] lg:gap-12">
-        <form id="checkout" onSubmit={submit} className="space-y-8">
+        <form id="checkout" onSubmit={submit} noValidate className="space-y-8">
           <fieldset>
             <legend className="font-display text-[15px]">{copy.contact}</legend>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="eyebrow">{copy.name}</span>
-                <input required value={form.name} onChange={set("name")} className="field mt-2" maxLength={80} autoComplete="name" />
+                <input
+                  id="checkout-name"
+                  required
+                  value={form.name}
+                  onChange={set("name")}
+                  className={`field mt-2 ${fieldErrors.name ? "border-signal" : ""}`}
+                  maxLength={80}
+                  autoComplete="name"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? "checkout-name-error" : undefined}
+                />
+                {fieldErrors.name && (
+                  <span id="checkout-name-error" role="alert" className="mt-1.5 block text-[11px] text-signal">
+                    {fieldErrors.name}
+                  </span>
+                )}
               </label>
               <label className="block">
                 <span className="eyebrow">{copy.phone}</span>
                 <input
+                  id="checkout-phone"
                   required
                   dir="ltr"
                   inputMode="tel"
                   value={form.phone}
                   onChange={set("phone")}
-                  className="field mt-2 tabular-nums"
+                  className={`field mt-2 tabular-nums ${fieldErrors.phone ? "border-signal" : ""}`}
                   placeholder="09121234567"
                   autoComplete="tel"
                   maxLength={15}
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby={fieldErrors.phone ? "checkout-phone-error" : undefined}
                 />
-                <span className="mt-1.5 block text-[10px] text-dim">{copy.phoneHint}</span>
+                {fieldErrors.phone ? (
+                  <span id="checkout-phone-error" role="alert" className="mt-1.5 block text-[11px] text-signal">
+                    {fieldErrors.phone}
+                  </span>
+                ) : (
+                  <span className="mt-1.5 block text-[10px] text-dim">{copy.phoneHint}</span>
+                )}
               </label>
               <label className="block sm:col-span-2">
                 <span className="eyebrow">{copy.email}</span>
@@ -238,39 +342,63 @@ export function CheckoutForm({
               <label className="block">
                 <span className="eyebrow">{copy.city}</span>
                 <input
+                  id="checkout-city"
                   required
                   value={form.city}
                   onChange={set("city")}
-                  className="field mt-2"
+                  className={`field mt-2 ${fieldErrors.city ? "border-signal" : ""}`}
                   placeholder={copy.cityPlaceholder}
                   autoComplete="address-level2"
                   maxLength={60}
+                  aria-invalid={Boolean(fieldErrors.city)}
+                  aria-describedby={fieldErrors.city ? "checkout-city-error" : undefined}
                 />
+                {fieldErrors.city && (
+                  <span id="checkout-city-error" role="alert" className="mt-1.5 block text-[11px] text-signal">
+                    {fieldErrors.city}
+                  </span>
+                )}
               </label>
               <label className="block">
                 <span className="eyebrow">{copy.postal}</span>
                 <input
+                  id="checkout-postal"
                   dir="ltr"
                   inputMode="numeric"
                   value={form.postalCode}
                   onChange={set("postalCode")}
-                  className="field mt-2 tabular-nums"
+                  className={`field mt-2 tabular-nums ${fieldErrors.postal ? "border-signal" : ""}`}
                   maxLength={10}
                   autoComplete="postal-code"
+                  aria-invalid={Boolean(fieldErrors.postal)}
+                  aria-describedby={fieldErrors.postal ? "checkout-postal-error" : undefined}
                 />
+                {fieldErrors.postal && (
+                  <span id="checkout-postal-error" role="alert" className="mt-1.5 block text-[11px] text-signal">
+                    {fieldErrors.postal}
+                  </span>
+                )}
               </label>
               <label className="block sm:col-span-2">
                 <span className="eyebrow">{copy.address}</span>
                 <textarea
+                  id="checkout-address"
                   required
                   rows={3}
                   value={form.address}
                   onChange={set("address")}
-                  className="field mt-2 resize-none"
+                  className={`field mt-2 resize-none ${fieldErrors.address ? "border-signal" : ""}`}
                   placeholder={copy.addressPlaceholder}
                   autoComplete="street-address"
                   maxLength={400}
+                  aria-invalid={Boolean(fieldErrors.address)}
+                  aria-describedby={fieldErrors.address ? "checkout-address-error" : undefined}
                 />
+                {fieldErrors.address && (
+                  <span id="checkout-address-error" role="alert" className="mt-1.5 block text-[11px] text-signal">
+                    {fieldErrors.address}
+                  </span>
+                )}
               </label>
               <label className="block sm:col-span-2">
                 <span className="eyebrow">{copy.note}</span>

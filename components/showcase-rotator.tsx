@@ -76,7 +76,7 @@ export function ShowcaseRotator({
           startX.current = null;
         }}
       >
-        <div className="relative z-10 p-8 md:p-12">
+        <div className="relative z-10 bg-ink-soft p-8 md:p-12">
           <div key={item.slug} className="showcase-in">
             <p className="eyebrow">{item.tag}</p>
             <h2 className="mt-4 font-display text-[clamp(1.7rem,3.2vw,2.4rem)] leading-[1.15]">
@@ -136,13 +136,17 @@ export function ShowcaseRotator({
           )}
         </div>
 
-        <div className="shine relative min-h-[260px] overflow-hidden">
+        {/* No sweeping light band here: its clipped edge used to read as a
+            vertical line against the copy panel. The picture keeps its own
+            slow push-in instead. */}
+        <div className="relative min-h-[260px] select-none overflow-hidden bg-ink-soft">
           <div key={item.slug} className="showcase-img absolute inset-0">
             <Image
               src={item.image}
               alt={item.name}
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
+              draggable={false}
               className="object-cover"
             />
           </div>

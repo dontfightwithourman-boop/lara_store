@@ -25,7 +25,39 @@ export interface CartLine {
 export const MAX_QTY = 10;
 
 function maxQtyFor(line: Pick<CartLine, "stock">) {
-  return Math.max(1, Math.min(MAX_QTY, line.stock ?? MAX_QTY));
+  const stock = line.stock;
+  return typeof stock === "number" && Number.isFinite(stock)
+    ? Math.max(0, Math.min(MAX_QTY, Math.trunc(stock)))
+    : MAX_QTY;
+}
+
+function restoreLines(value: unknown): CartLine[] {
+  if (!Array.isArray(value)) return [];
+  const restored: CartLine[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") continue;
+    const line = entry as Partial<CartLine>;
+    if (
+      typeof line.slug !== "string" || !line.slug ||
+      typeof line.name !== "string" || typeof line.image !== "string" ||
+      typeof line.price !== "number" || !Number.isFinite(line.price) || line.price < 0 ||
+      typeof line.qty !== "number" || !Number.isFinite(line.qty) || line.qty <= 0 ||
+      (line.variant !== undefined && typeof line.variant !== "string")
+    ) continue;
+    const stock = typeof line.stock === "number" && Number.isFinite(line.stock)
+      ? Math.max(0, Math.trunc(line.stock)) : undefined;
+    const max = maxQtyFor({ stock });
+    if (max === 0) continue;
+    const normalized: CartLine = {
+      slug: line.slug, name: line.name, image: line.image,
+      price: line.price, variant: line.variant, stock,
+      qty: Math.min(max, Math.max(1, Math.trunc(line.qty))),
+    };
+    const existing = restored.find((item) => lineId(item) === lineId(normalized));
+    if (existing) existing.qty = Math.min(maxQtyFor(existing), existing.qty + normalized.qty);
+    else restored.push(normalized);
+  }
+  return restored;
 }
 
 interface CartContextValue {
@@ -61,18 +93,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as CartLine[];
-        if (Array.isArray(parsed)) {
-          setLines(
-            parsed.filter(
-              (line) =>
-                line &&
-                typeof line.slug === "string" &&
-                typeof line.price === "number" &&
-                typeof line.qty === "number",
-            ),
-          );
-        }
+        setLines(restoreLines(JSON.parse(raw)));
       }
     } catch {
       // A corrupt cart should never block the store.
@@ -99,13 +120,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [isOpen]);
 
   const addLine = useCallback((line: Omit<CartLine, "qty">, qty = 1) => {
+    if (!Number.isFinite(qty) || qty <= 0 || maxQtyFor(line) === 0) return;
+    qty = Math.max(1, Math.trunc(qty));
     setLines((current) => {
       const id = lineId(line);
       const existing = current.find((item) => lineId(item) === id);
       if (existing) {
         return current.map((item) =>
           lineId(item) === id
-            ? { ...item, qty: Math.min(item.qty + qty, maxQtyFor(item)) }
+            ? { ...item, ...line, qty: Math.min(item.qty + qty, maxQtyFor(line)) }
             : item,
         );
       }
@@ -119,6 +142,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setQty = useCallback((id: string, qty: number) => {
+    if (!Number.isFinite(qty)) return;
+    qty = Math.trunc(qty);
     setLines((current) =>
       qty <= 0
         ? current.filter((item) => lineId(item) !== id)

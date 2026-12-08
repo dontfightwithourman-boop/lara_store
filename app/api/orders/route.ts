@@ -41,6 +41,7 @@ export async function POST(request: Request) {
       prisma,
       {
         items: parsed.data.items,
+        idempotencyKey: parsed.data.idempotencyKey,
         customer: parsed.data.customer,
         paymentMethod: parsed.data.paymentMethod,
         shippingMethod: parsed.data.shippingMethod,

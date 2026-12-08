@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Close, Search } from "@/components/icons";
 import { useShop } from "@/components/shop-provider";
 import { formatPrice } from "@/lib/catalog";
+import { normalizeSearch } from "@/lib/search";
 
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { chrome, locale, path, products } = useShop();
@@ -13,14 +14,12 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = normalizeSearch(query);
     if (!needle) return [];
     return products
       .filter((product) =>
-        [product.name, product.kind, product.tagline, product.blurb, ...product.tags]
-          .join(" ")
-          .toLowerCase()
-          .includes(needle),
+        normalizeSearch([product.name, product.kind, product.tagline, product.blurb, ...product.tags]
+          .join(" ")).includes(needle),
       )
       .slice(0, 5);
   }, [products, query]);

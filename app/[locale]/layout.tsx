@@ -72,7 +72,7 @@ export async function generateMetadata({
   };
 }
 
-const themeScript = `(function(){try{var t=localStorage.getItem("lara-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){document.documentElement.dataset.theme="dark"}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem("lara-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"light"}catch(e){document.documentElement.dataset.theme="light"}})();`;
 
 export default async function LocaleLayout({
   children,
@@ -95,7 +95,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${inter.variable} ${interTight.variable} ${vazirmatn.variable}`}
     >

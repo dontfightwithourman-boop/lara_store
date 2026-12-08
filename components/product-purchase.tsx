@@ -54,7 +54,7 @@ export function ProductPurchase({ product }: { product: Product }) {
           <span className="font-display text-[23px] tabular-nums">
             {formatPrice(product.price, locale)}
           </span>
-          {product.compareAt && (
+          {product.compareAt !== undefined && product.compareAt > product.price && (
             <>
               <span className="text-[13px] text-dim line-through tabular-nums">
                 {formatPrice(product.compareAt, locale)}

@@ -324,6 +324,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </Link>
             </div>
 
+            <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10.5px] text-mist">
+              {[chrome.promises.shipping, chrome.trust.secure, chrome.promises.returns].map((line) => (
+                <li key={line} className="flex items-center gap-1.5">
+                  <Check className="h-3 w-3 shrink-0 text-signal" />
+                  {line}
+                </li>
+              ))}
+            </ul>
+
             <dl className="mt-14 grid max-w-[440px] grid-cols-3 gap-6 border-t border-line-soft pt-7">
               {t.stats.map((stat) => (
                 <div key={stat.label}>

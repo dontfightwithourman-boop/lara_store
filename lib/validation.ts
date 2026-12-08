@@ -13,6 +13,7 @@ export const passwordSchema = z
   .string()
   .min(8, "password_short")
   .max(72, "password_long")
+  .refine((value) => new TextEncoder().encode(value).length <= 72, "password_long")
   .regex(/[A-Za-z]/, "password_letter")
   .regex(/[0-9]/, "password_digit");
 
@@ -50,13 +51,22 @@ export const loginSchema = z.object({
 });
 
 export const orderItemSchema = z.object({
-  slug: z.string().trim().min(1).max(60),
-  variant: z.string().trim().max(60).optional(),
+  slug: z.string().trim().min(1).max(120),
+  variant: z.string().trim().max(80).optional(),
   qty: z.number().int().min(1).max(10),
 });
 
+/** Client-generated anti-duplicate key; opaque, so only the shape is checked. */
+export const idempotencyKeySchema = z
+  .string()
+  .trim()
+  .min(16)
+  .max(64)
+  .regex(/^[A-Za-z0-9._-]+$/, "invalid_input");
+
 export const orderSchema = z.object({
   items: z.array(orderItemSchema).min(1).max(20),
+  idempotencyKey: idempotencyKeySchema.optional(),
   customer: z.object({
     name: z.string().trim().min(2).max(80),
     phone: phoneSchema,
@@ -77,7 +87,7 @@ export const orderSchema = z.object({
 });
 
 export const reviewSchema = z.object({
-  slug: z.string().trim().min(1).max(60),
+  slug: z.string().trim().min(1).max(120),
   rating: z.number().int().min(1).max(5),
   title: z.string().trim().min(3).max(80),
   body: z.string().trim().min(20).max(1500),
@@ -171,9 +181,12 @@ export const settingsSchema = z.object({
   storeOpen: z.boolean().default(true),
 });
 
+/** Only our own snake_case codes reach the client, never zod's raw wording. */
+const ERROR_CODE = /^[a-z][a-z0-9_]{2,40}$/;
+
 export function firstIssue(error: z.ZodError): { code: string; field?: string } {
   const issue = error.issues[0];
   const field = issue?.path?.join(".") || undefined;
-  const code = issue?.message && !issue.message.startsWith("Invalid") ? issue.message : "invalid_input";
+  const code = issue?.message && ERROR_CODE.test(issue.message) ? issue.message : "invalid_input";
   return { code, field };
 }

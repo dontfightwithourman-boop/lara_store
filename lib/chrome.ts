@@ -62,6 +62,8 @@ const en = {
   },
   filters: {
     all: "All",
+    open: "Filters",
+    showResults: "Show results",
     price: "Price",
     sort: "Sort",
     inStock: "In stock",
@@ -82,6 +84,8 @@ const en = {
   card: {
     lowStock: "Low stock",
     add: "Add to bag",
+    added: "Added to bag",
+    soldOut: "Out of stock",
     save: "Save",
     view: "View",
   },
@@ -133,6 +137,8 @@ const en = {
     emptyBody: "Start with the three things you touch most: mouse, keyboard, headset.",
     browse: "Browse the selection",
     remove: "Remove",
+    removed: "Removed from bag",
+    undo: "Undo",
     subtotal: "Subtotal",
     shipping: "Delivery",
     total: "Total",
@@ -305,6 +311,8 @@ const fa: Chrome = {
   },
   filters: {
     all: "همه",
+    open: "فیلترها",
+    showResults: "نمایش نتایج",
     price: "قیمت",
     sort: "چیدمان",
     inStock: "موجود",
@@ -325,6 +333,8 @@ const fa: Chrome = {
   card: {
     lowStock: "موجودی کم",
     add: "افزودن به سبد",
+    added: "به سبد اضافه شد",
+    soldOut: "فعلاً ناموجود",
     save: "صرفه‌جویی",
     view: "دیدن",
   },
@@ -376,6 +386,8 @@ const fa: Chrome = {
     emptyBody: "از سه چیزی شروع کنید که هر ثانیه لمس می‌کنید: ماوس، کیبورد، هدست.",
     browse: "دیدن مجموعه",
     remove: "حذف",
+    removed: "از سبد حذف شد",
+    undo: "بازگرداندن",
     subtotal: "جمع کالاها",
     shipping: "هزینهٔ ارسال",
     total: "مبلغ نهایی",
