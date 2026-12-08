@@ -4,8 +4,8 @@ import { useEffect } from "react";
 
 /**
  * Drives the page-wide pointer language and the local spotlight/tilt effects.
- * The cursor itself uses a short rAF interpolation so it feels attached to the
- * pointer while still looking fluid at high pointer report rates.
+ * The ring trails the pointer with a short eased follow, the dot stays exact,
+ * and both are written from one rAF loop.
  */
 export function PointerFx() {
   useEffect(() => {
@@ -18,6 +18,7 @@ export function PointerFx() {
     let active: HTMLElement | null = null;
     let activeRect: DOMRect | null = null;
     let rectAt = 0;
+    let over = false;
     let last = 0;
     let releaseTimer = 0;
     let idleTimer = 0;
@@ -27,45 +28,57 @@ export function PointerFx() {
     let currentX = targetX;
     let currentY = targetY;
 
-    const moveCursor = () => {
+    const moveRing = () => {
       frame = 0;
-      currentX += (targetX - currentX) * 0.72;
-      currentY += (targetY - currentY) * 0.72;
+      currentX += (targetX - currentX) * 0.34;
+      currentY += (targetY - currentY) * 0.34;
       root.style.setProperty("--mx", `${currentX.toFixed(1)}px`);
       root.style.setProperty("--my", `${currentY.toFixed(1)}px`);
 
-      if (Math.abs(targetX - currentX) > 0.08 || Math.abs(targetY - currentY) > 0.08) {
-        frame = window.requestAnimationFrame(moveCursor);
+      if (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1) {
+        frame = window.requestAnimationFrame(moveRing);
       }
     };
 
-    const queueCursor = () => {
-      if (!frame) frame = window.requestAnimationFrame(moveCursor);
+    const queueRing = () => {
+      if (!frame) frame = window.requestAnimationFrame(moveRing);
     };
 
     const reset = () => {
       root.removeAttribute("data-pointer-press");
-      if (!active) return;
-      active.style.setProperty("--rx", "0deg");
-      active.style.setProperty("--ry", "0deg");
-      active.removeAttribute("data-pointer");
-      active.removeAttribute("data-pointer-press");
-      active = null;
-      activeRect = null;
+      if (active) {
+        active.style.setProperty("--rx", "0deg");
+        active.style.setProperty("--ry", "0deg");
+        active.removeAttribute("data-pointer");
+        active = null;
+        activeRect = null;
+      }
     };
 
     const track = (event: PointerEvent) => {
       const now = performance.now();
       targetX = event.clientX;
       targetY = event.clientY;
+
+      // The dot follows the event exactly; only the ring is interpolated.
+      root.style.setProperty("--hx", `${Math.round(targetX)}px`);
+      root.style.setProperty("--hy", `${Math.round(targetY)}px`);
       root.setAttribute("data-pointer-live", "");
-      queueCursor();
+      queueRing();
+
       window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => root.removeAttribute("data-pointer-live"), 1400);
 
-      const target = (event.target as Element | null)?.closest?.(
-        ".spotlight, [data-tilt]",
-      ) as HTMLElement | null;
+      const source = event.target as Element | null;
+      const isOver = Boolean(
+        source?.closest?.("a, button, [role='button'], input, select, textarea, label"),
+      );
+      if (isOver !== over) {
+        over = isOver;
+        root.toggleAttribute("data-pointer-over", isOver);
+      }
+
+      const target = source?.closest?.(".spotlight, [data-tilt]") as HTMLElement | null;
 
       if (target !== active) {
         reset();
@@ -114,26 +127,38 @@ export function PointerFx() {
       releaseTimer = window.setTimeout(reset, 700);
     };
 
+    const onLeave = () => {
+      root.removeAttribute("data-pointer-over");
+      over = false;
+      reset();
+    };
+
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("pointercancel", onUp, { passive: true });
-    document.addEventListener("pointerleave", reset);
-    window.addEventListener("blur", reset);
+    document.addEventListener("pointerleave", onLeave);
+    window.addEventListener("blur", onLeave);
 
     return () => {
       window.clearTimeout(releaseTimer);
       window.clearTimeout(idleTimer);
       if (frame) window.cancelAnimationFrame(frame);
       root.removeAttribute("data-pointer-live");
+      root.removeAttribute("data-pointer-over");
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
-      document.removeEventListener("pointerleave", reset);
-      window.removeEventListener("blur", reset);
+      document.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onLeave);
     };
   }, []);
 
-  return <div className="pointer-halo" aria-hidden="true" />;
+  return (
+    <div className="pointer-halo" aria-hidden="true">
+      <span className="pointer-halo__ring" />
+      <span className="pointer-halo__dot" />
+    </div>
+  );
 }
