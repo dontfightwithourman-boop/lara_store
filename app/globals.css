@@ -18,10 +18,6 @@ html[data-theme="dark"] {
   --c-accent-ink: #0a0a0b;
   --c-glow: 46%;
   --c-glow-2: 24%;
-  --c-halo-1: rgba(139, 122, 255, 0.1);
-  --c-halo-2: rgba(94, 214, 255, 0.075);
-  --c-halo-ring: rgba(214, 198, 255, 0.5);
-  --c-halo-core: rgba(255, 214, 164, 0.9);
   --c-btn-bg: #f1f2ee;
   --c-btn-text: #08090a;
   --c-btn-hover: #f5b971;
@@ -63,10 +59,6 @@ html[data-theme="light"] {
   --c-accent-soft: rgba(160, 74, 6, 0.12);
   --c-glow: 55%;
   --c-glow-2: 30%;
-  --c-halo-1: rgba(88, 52, 190, 0.13);
-  --c-halo-2: rgba(8, 105, 130, 0.1);
-  --c-halo-ring: rgba(72, 42, 150, 0.48);
-  --c-halo-core: rgba(160, 74, 6, 0.85);
   --c-accent-ink: #ffffff;
   --c-btn-bg: #181411;
   --c-btn-text: #fdf9f4;
@@ -396,8 +388,7 @@ html[lang="fa"] {
       transform: scale(1.09);
     }
 
-    .spotlight:active,
-    .spotlight[data-pointer] {
+    .spotlight:active {
       --glow: var(--c-glow);
       --glow-2: var(--c-glow-2);
     }
