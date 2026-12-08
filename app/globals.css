@@ -452,19 +452,19 @@ html[lang="fa"] {
     will-change: transform;
   }
 
-  /* A wide, quiet ring with a precise dot at its centre. The ring trails the
-     pointer a little and swells over anything clickable; it is two elements
-     with no looping animation, so it stays cheap to paint. */
+  /* A soft lamp that follows the pointer, with a small exact dot inside it.
+     There is no ring and no hover colour change: the light warms whatever it
+     passes over and never competes with the text. */
   .pointer-halo {
     position: fixed;
     inset: 0;
     z-index: 30;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 240ms linear;
+    transition: opacity 400ms linear;
   }
 
-  .pointer-halo__ring,
+  .pointer-halo__glow,
   .pointer-halo__dot {
     position: absolute;
     top: 0;
@@ -472,39 +472,33 @@ html[lang="fa"] {
     display: block;
   }
 
-  .pointer-halo__ring {
-    width: 6rem;
-    height: 6rem;
+  .pointer-halo__glow {
+    width: 20rem;
+    height: 20rem;
+    margin: -10rem 0 0 -10rem;
     border-radius: 9999px;
-    border: 1px solid color-mix(in oklab, var(--c-halo-ring) 92%, transparent);
     background: radial-gradient(
       circle at center,
-      color-mix(in oklab, var(--c-halo-core) 14%, transparent),
+      color-mix(in oklab, var(--c-halo-core) 10%, transparent) 0%,
+      color-mix(in oklab, var(--c-halo-1) 55%, transparent) 38%,
       transparent 68%
     );
-    transform: translate3d(
-      calc(var(--mx, -10rem) - 50%),
-      calc(var(--my, -10rem) - 50%),
-      0
-    );
+    transform: translate3d(var(--mx, -100rem), var(--my, -100rem), 0);
     scale: var(--halo-scale, 1);
-    transition:
-      scale 260ms var(--ease-out-soft),
-      border-color 260ms linear,
-      background 260ms linear;
+    transition: scale 340ms var(--ease-out-soft);
     will-change: transform;
   }
 
   /* The dot does not lag: it is the pointer's exact position, so the cursor
      never feels detached from the click. */
   .pointer-halo__dot {
-    width: 0.375rem;
-    height: 0.375rem;
-    margin: -0.1875rem 0 0 -0.1875rem;
+    width: 0.3125rem;
+    height: 0.3125rem;
+    margin: -0.15625rem 0 0 -0.15625rem;
     border-radius: 9999px;
-    background: var(--c-halo-core);
-    box-shadow: 0 0 10px 2px color-mix(in oklab, var(--c-halo-core) 40%, transparent);
-    transform: translate3d(var(--hx, -10rem), var(--hy, -10rem), 0);
+    background: color-mix(in oklab, var(--c-halo-core) 92%, transparent);
+    box-shadow: 0 0 8px 1px color-mix(in oklab, var(--c-halo-core) 35%, transparent);
+    transform: translate3d(var(--hx, -100rem), var(--hy, -100rem), 0);
   }
 
   @media (hover: hover) {
@@ -519,20 +513,13 @@ html[lang="fa"] {
     }
   }
 
-  html[data-pointer-press] .pointer-halo__ring {
-    --halo-scale: 0.82;
-    border-color: color-mix(in oklab, var(--c-accent) 75%, transparent);
+  html[data-pointer-press] .pointer-halo__glow {
+    --halo-scale: 0.9;
   }
 
-  /* Over a link or button the ring becomes a soft target, not a new colour. */
-  html[data-pointer-over] .pointer-halo__ring {
-    --halo-scale: 1.32;
-    border-color: color-mix(in oklab, var(--c-accent) 60%, transparent);
-    background: radial-gradient(
-      circle at center,
-      color-mix(in oklab, var(--c-accent) 12%, transparent),
-      transparent 70%
-    );
+  /* Clickable things get a slightly wider lamp, nothing else. */
+  html[data-pointer-over] .pointer-halo__glow {
+    --halo-scale: 1.1;
   }
 
   /* The hero picture drifts against the tilt of its frame. */

@@ -30,8 +30,9 @@ export function PointerFx() {
 
     const moveRing = () => {
       frame = 0;
-      currentX += (targetX - currentX) * 0.34;
-      currentY += (targetY - currentY) * 0.34;
+      // A lamp should drift, not snap: the dot carries the precision.
+      currentX += (targetX - currentX) * 0.16;
+      currentY += (targetY - currentY) * 0.16;
       root.style.setProperty("--mx", `${currentX.toFixed(1)}px`);
       root.style.setProperty("--my", `${currentY.toFixed(1)}px`);
 
@@ -157,7 +158,7 @@ export function PointerFx() {
 
   return (
     <div className="pointer-halo" aria-hidden="true">
-      <span className="pointer-halo__ring" />
+      <span className="pointer-halo__glow" />
       <span className="pointer-halo__dot" />
     </div>
   );
