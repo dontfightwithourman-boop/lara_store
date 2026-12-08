@@ -501,6 +501,115 @@ html[lang="fa"] {
     transform: translate3d(var(--hx, -100rem), var(--hy, -100rem), 0);
   }
 
+  /* Variant B: a crisp ring that sits exactly on the pointer. */
+  .pointer-halo__ring {
+    display: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    margin: -0.9375rem 0 0 -0.9375rem;
+    border-radius: 9999px;
+    border: 1.5px solid color-mix(in oklab, var(--c-accent) 72%, transparent);
+    transform: translate3d(var(--mx, -100rem), var(--my, -100rem), 0);
+    scale: var(--halo-scale, 1);
+    transition: scale 220ms var(--ease-out-soft), border-color 220ms linear;
+  }
+
+  /* Variant C: an invert dot that reverses whatever is underneath it. */
+  .pointer-halo__invert {
+    display: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: -0.6875rem 0 0 -0.6875rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    mix-blend-mode: difference;
+    transform: translate3d(var(--mx, -100rem), var(--my, -100rem), 0);
+    scale: var(--halo-scale, 1);
+    transition: scale 200ms var(--ease-out-soft);
+  }
+
+  html[data-cursor="ring"] .pointer-halo__glow,
+  html[data-cursor="ring"] .pointer-halo__dot,
+  html[data-cursor="blend"] .pointer-halo__glow,
+  html[data-cursor="blend"] .pointer-halo__dot {
+    display: none;
+  }
+
+  html[data-cursor="ring"] .pointer-halo__ring {
+    display: block;
+  }
+
+  html[data-cursor="blend"] .pointer-halo__invert {
+    display: block;
+  }
+
+  html[data-cursor="off"] .pointer-halo {
+    display: none;
+  }
+
+  html[data-pointer-press] .pointer-halo__ring {
+    --halo-scale: 0.85;
+  }
+
+  html[data-pointer-over] .pointer-halo__ring {
+    --halo-scale: 1.5;
+    border-color: color-mix(in oklab, var(--c-accent) 95%, transparent);
+  }
+
+  html[data-pointer-press] .pointer-halo__invert {
+    --halo-scale: 0.8;
+  }
+
+  html[data-pointer-over] .pointer-halo__invert {
+    --halo-scale: 1.25;
+  }
+
+  /* Small preview control; hidden on touch devices. */
+  .pointer-switch {
+    position: fixed;
+    inset-inline-start: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.2rem 0.3rem;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--c-bg-soft) 90%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-card);
+    font-size: 0.625rem;
+    color: var(--c-dim);
+  }
+
+  .pointer-switch__title {
+    padding-inline: 0.4rem;
+    opacity: 0.85;
+  }
+
+  .pointer-switch button {
+    border-radius: 999px;
+    padding: 0.35rem 0.6rem;
+    color: var(--c-muted);
+    transition: background-color 160ms linear, color 160ms linear;
+  }
+
+  .pointer-switch button:hover {
+    color: var(--c-text);
+  }
+
+  .pointer-switch button[aria-pressed="true"] {
+    background: var(--c-text);
+    color: var(--c-bg);
+  }
+
+  @media (hover: none) {
+    .pointer-switch {
+      display: none;
+    }
+  }
+
   @media (hover: hover) {
     .pointer-halo {
       opacity: 1;
