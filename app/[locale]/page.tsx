@@ -352,8 +352,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 src="/images/hero-desk.jpg"
                 alt={
                   locale === "fa"
-                    ? "کاربری پشت میز بازی در شب، با چراغ رومیزی گرم و نور آبی و بنفش مانیتور"
-                    : "A player at a gaming desk at night, lit by a warm lamp and the teal-to-magenta glow of a monitor"
+                    ? "میز کار گرم در شب: چراغ برنجی، کیبورد مکانیکی با نور کهربایی و ماوس روی پد نمدی"
+                    : "A warm desk at night: a brass lamp, a mechanical keyboard with amber backlight and a mouse on a felt mat"
                 }
                 fill
                 priority
