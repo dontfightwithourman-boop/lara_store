@@ -325,7 +325,7 @@ html[lang="fa"] {
   }
 
   /* A soft accent glow that follows the pointer across a surface. The custom
-     properties are written by <PointerFx />; without a pointer it sits centred
+     properties are written by <CursorHalo />; without a pointer it sits centred
      and stays invisible because --glow starts at 0%. */
   .spotlight {
     --glow: 0%;
@@ -445,190 +445,178 @@ html[lang="fa"] {
     transform: scaleX(1);
   }
 
-  /* Pointer-driven tilt for large media panels; values come from <PointerFx />. */
+  /* Pointer-driven tilt for large media panels; values come from <CursorHalo />. */
   [data-tilt] {
     transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 400ms var(--ease-out-soft);
     will-change: transform;
   }
 
-  /* A soft lamp that follows the pointer, with a small exact dot inside it.
-     There is no ring and no hover colour change: the light warms whatever it
-     passes over and never competes with the text. */
-  .pointer-halo {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 400ms linear;
+  /* ------------------------------------------------------ precision halo */
+  /* Colours, size, blur and intensity live here; the component only moves the
+     layers and swaps data attributes for the interaction states below. */
+  :root {
+    --cursor-cyan: #22d3ee;
+    --cursor-violet: #8b5cf6;
+    --cursor-blue: #3b82f6;
+    --cursor-halo-size: 28px;
+    --cursor-core-size: 5px;
+    --cursor-halo-opacity: 0.18;
+    --cursor-core-opacity: 0.7;
+    --cursor-ring-opacity: 0.5;
+    --cursor-blur: 12px;
+    --cursor-intensity: 1;
   }
 
-  .pointer-halo__glow,
-  .pointer-halo__dot {
+  /* Cart: 40% less glow. Quiet routes get the same treatment. */
+  html[data-cursor-mode="quiet"],
+  html[data-cart-open] {
+    --cursor-intensity: 0.6;
+  }
+
+  .cursor-halo {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms linear;
+    contain: layout style;
+  }
+
+  html[data-cursor-live] .cursor-halo {
+    opacity: 1;
+  }
+
+  .cursor-halo__glow,
+  .cursor-halo__halo,
+  .cursor-halo__core,
+  .cursor-halo__label {
     position: absolute;
     top: 0;
     left: 0;
     display: block;
+    pointer-events: none;
   }
 
-  .pointer-halo__glow {
-    width: 20rem;
-    height: 20rem;
-    margin: -10rem 0 0 -10rem;
+  /* Blurred wash: the RGB volume of the halo, never above 20% opacity. */
+  .cursor-halo__glow {
+    width: var(--cursor-halo-size);
+    height: var(--cursor-halo-size);
+    margin: calc(var(--cursor-halo-size) / -2) 0 0 calc(var(--cursor-halo-size) / -2);
     border-radius: 9999px;
     background: radial-gradient(
       circle at center,
-      color-mix(in oklab, var(--c-halo-core) 10%, transparent) 0%,
-      color-mix(in oklab, var(--c-halo-1) 55%, transparent) 38%,
-      transparent 68%
+      color-mix(in oklab, var(--cursor-cyan) 40%, transparent) 0%,
+      color-mix(in oklab, var(--cursor-violet) 26%, transparent) 46%,
+      transparent 72%
     );
-    transform: translate3d(var(--mx, -100rem), var(--my, -100rem), 0);
-    scale: var(--halo-scale, 1);
-    transition: scale 340ms var(--ease-out-soft);
+    filter: blur(var(--cursor-blur));
+    opacity: calc(var(--cursor-halo-opacity) * var(--cursor-intensity));
+    transform: translate3d(var(--chx, -200px), var(--chy, -200px), 0);
     will-change: transform;
   }
 
-  /* The dot does not lag: it is the pointer's exact position, so the cursor
-     never feels detached from the click. */
-  .pointer-halo__dot {
-    width: 0.3125rem;
-    height: 0.3125rem;
-    margin: -0.15625rem 0 0 -0.15625rem;
+  /* The 1px ring stays crisp: it is the target, so it never blurs. */
+  .cursor-halo__halo {
+    width: var(--cursor-halo-size);
+    height: var(--cursor-halo-size);
+    margin: calc(var(--cursor-halo-size) / -2) 0 0 calc(var(--cursor-halo-size) / -2);
     border-radius: 9999px;
-    background: color-mix(in oklab, var(--c-halo-core) 92%, transparent);
-    box-shadow: 0 0 8px 1px color-mix(in oklab, var(--c-halo-core) 35%, transparent);
-    transform: translate3d(var(--hx, -100rem), var(--hy, -100rem), 0);
+    border: 1px solid color-mix(in oklab, var(--cursor-blue) 30%, var(--cursor-violet));
+    opacity: calc(var(--cursor-ring-opacity) * var(--cursor-intensity));
+    transform: translate3d(var(--chx, -200px), var(--chy, -200px), 0);
+    scale: var(--cursor-press, 1);
+    transition: scale 90ms linear, opacity 120ms linear;
+    will-change: transform;
   }
 
-  /* Variant B: a crisp ring that sits exactly on the pointer. */
-  .pointer-halo__ring {
-    display: none;
-    width: 1.875rem;
-    height: 1.875rem;
-    margin: -0.9375rem 0 0 -0.9375rem;
+  html[data-cursor-press] .cursor-halo__halo {
+    --cursor-press: 0.85;
+  }
+
+  /* 5px core: the pointer's exact position, no easing at all. */
+  .cursor-halo__core {
+    width: var(--cursor-core-size);
+    height: var(--cursor-core-size);
+    margin: calc(var(--cursor-core-size) / -2) 0 0 calc(var(--cursor-core-size) / -2);
     border-radius: 9999px;
-    border: 1.5px solid color-mix(in oklab, var(--c-accent) 72%, transparent);
-    transform: translate3d(var(--mx, -100rem), var(--my, -100rem), 0);
-    scale: var(--halo-scale, 1);
-    transition: scale 220ms var(--ease-out-soft), border-color 220ms linear;
+    background: color-mix(in oklab, var(--cursor-cyan) 82%, #ffffff);
+    box-shadow: 0 0 6px 1px color-mix(in oklab, var(--cursor-cyan) 30%, transparent);
+    opacity: calc(var(--cursor-core-opacity) * var(--cursor-intensity));
+    transform: translate3d(var(--ccx, -200px), var(--ccy, -200px), 0);
+    will-change: transform;
   }
 
-  /* Variant C: an invert dot that reverses whatever is underneath it. */
-  .pointer-halo__invert {
-    display: none;
-    width: 1.375rem;
-    height: 1.375rem;
-    margin: -0.6875rem 0 0 -0.6875rem;
-    border-radius: 9999px;
-    background: #ffffff;
-    mix-blend-mode: difference;
-    transform: translate3d(var(--mx, -100rem), var(--my, -100rem), 0);
-    scale: var(--halo-scale, 1);
-    transition: scale 200ms var(--ease-out-soft);
-  }
-
-  html[data-cursor="ring"] .pointer-halo__glow,
-  html[data-cursor="ring"] .pointer-halo__dot,
-  html[data-cursor="blend"] .pointer-halo__glow,
-  html[data-cursor="blend"] .pointer-halo__dot {
-    display: none;
-  }
-
-  html[data-cursor="ring"] .pointer-halo__ring {
-    display: block;
-  }
-
-  html[data-cursor="blend"] .pointer-halo__invert {
-    display: block;
-  }
-
-  html[data-cursor="off"] .pointer-halo {
-    display: none;
-  }
-
-  html[data-pointer-press] .pointer-halo__ring {
-    --halo-scale: 0.85;
-  }
-
-  html[data-pointer-over] .pointer-halo__ring {
-    --halo-scale: 1.5;
-    border-color: color-mix(in oklab, var(--c-accent) 95%, transparent);
-  }
-
-  html[data-pointer-press] .pointer-halo__invert {
-    --halo-scale: 0.8;
-  }
-
-  html[data-pointer-over] .pointer-halo__invert {
-    --halo-scale: 1.25;
-  }
-
-  /* Small preview control; hidden on touch devices. */
-  .pointer-switch {
-    position: fixed;
-    inset-inline-start: 0.75rem;
-    bottom: 0.75rem;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    gap: 0.125rem;
-    padding: 0.2rem 0.3rem;
-    border: 1px solid var(--c-line);
+  .cursor-halo__label {
+    padding: 0.4rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
-    background: color-mix(in oklab, var(--c-bg-soft) 90%, transparent);
-    backdrop-filter: blur(10px);
-    box-shadow: var(--shadow-card);
-    font-size: 0.625rem;
-    color: var(--c-dim);
+    background: rgba(11, 13, 18, 0.82);
+    color: #f2f4f7;
+    font-family: var(--font-vazirmatn), sans-serif;
+    font-size: 11.5px;
+    line-height: 1.25;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 140ms linear;
+    will-change: transform;
   }
 
-  .pointer-switch__title {
-    padding-inline: 0.4rem;
-    opacity: 0.85;
+  .cursor-halo__label.is-visible {
+    opacity: 1;
   }
 
-  .pointer-switch button {
-    border-radius: 999px;
-    padding: 0.35rem 0.6rem;
-    color: var(--c-muted);
-    transition: background-color 160ms linear, color 160ms linear;
+  /* Product cards: wider and fainter so the photo stays readable. */
+  html[data-cursor-state="product"] {
+    --cursor-halo-size: 36px;
+    --cursor-halo-opacity: 0.12;
   }
 
-  .pointer-switch button:hover {
-    color: var(--c-text);
+  /* Primary CTA: a tight, brighter target. */
+  html[data-cursor-state="cta"] {
+    --cursor-halo-size: 22px;
+    --cursor-halo-opacity: 0.2;
+    --cursor-ring-opacity: 0.72;
   }
 
-  .pointer-switch button[aria-pressed="true"] {
-    background: var(--c-text);
-    color: var(--c-bg);
+  /* Text links: small and soft, with the 3px magnetic pull in JS. */
+  html[data-cursor-state="link"] {
+    --cursor-halo-size: 18px;
+    --cursor-halo-opacity: 0.14;
+    --cursor-ring-opacity: 0.42;
   }
 
-  @media (hover: none) {
-    .pointer-switch {
-      display: none;
+  html[data-cursor-state="drag"] {
+    --cursor-halo-size: 28px;
+  }
+
+  /* Unavailable: muted neutral, never red. */
+  html[data-cursor-state="disabled"] {
+    --cursor-halo-size: 28px;
+    --cursor-halo-opacity: 0.08;
+    --cursor-ring-opacity: 0.35;
+    --cursor-cyan: #9ca3af;
+    --cursor-violet: #6b7280;
+    --cursor-blue: #6b7280;
+  }
+
+  html[data-cursor-mode="off"] .cursor-halo {
+    display: none;
+  }
+
+  @media (max-width: 1023.98px), (hover: none), (pointer: coarse) {
+    .cursor-halo {
+      display: none !important;
     }
   }
 
-  @media (hover: hover) {
-    .pointer-halo {
-      opacity: 1;
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-halo {
+      display: none !important;
+      transition: none;
     }
-  }
-
-  @media (hover: none), (prefers-reduced-motion: reduce) {
-    .pointer-halo {
-      display: none;
-    }
-  }
-
-  html[data-pointer-press] .pointer-halo__glow {
-    --halo-scale: 0.9;
-  }
-
-  /* Clickable things get a slightly wider lamp, nothing else. */
-  html[data-pointer-over] .pointer-halo__glow {
-    --halo-scale: 1.1;
   }
 
   /* The hero picture drifts against the tilt of its frame. */

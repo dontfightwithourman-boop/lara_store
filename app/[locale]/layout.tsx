@@ -5,8 +5,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { CartDrawer } from "@/components/cart-drawer";
 import { CartProvider } from "@/components/cart-provider";
-import { CursorSwitch } from "@/components/cursor-switch";
-import { PointerFx } from "@/components/pointer-fx";
+import { CursorHalo } from "@/components/cursor-halo";
 import { SessionProvider } from "@/components/session-provider";
 import { ShopProvider } from "@/components/shop-provider";
 import { SiteFooter } from "@/components/site-footer";
@@ -117,8 +116,7 @@ export default async function LocaleLayout({
             <main id="main">{children}</main>
             <SiteFooter locale={locale} chrome={chrome} settings={settings} />
               <CartDrawer />
-              <PointerFx />
-              <CursorSwitch locale={locale} />
+              <CursorHalo locale={locale} />
             </CartProvider>
           </SessionProvider>
         </ShopProvider>

@@ -72,8 +72,17 @@ export function ProductCard({
   }
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line-soft bg-surface shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-300 [transition-timing-function:var(--ease-out-soft)] hover:-translate-y-1 hover:border-line hover:shadow-[var(--shadow-card-hover)] focus-within:-translate-y-1 focus-within:shadow-[var(--shadow-card-hover)]">
-      <Link href={path(`/product/${product.slug}`)} className="block">
+    <article
+      data-cursor={soldOut ? "disabled" : "product"}
+      className="group relative flex flex-col overflow-hidden rounded-card border border-line-soft bg-surface shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-300 [transition-timing-function:var(--ease-out-soft)] hover:-translate-y-1 hover:border-line hover:shadow-[var(--shadow-card-hover)] focus-within:-translate-y-1 focus-within:shadow-[var(--shadow-card-hover)]">
+      <Link
+        href={path(`/product/${product.slug}`)}
+        data-cursor={soldOut ? "disabled" : "product"}
+        data-cursor-label={
+          soldOut ? undefined : locale === "fa" ? "مشاهده محصول" : "View product"
+        }
+        className="block"
+      >
         <div className="relative aspect-square overflow-hidden bg-surface-2">
           <Image
             src={product.images[0]}
@@ -116,7 +125,11 @@ export function ProductCard({
           </span>
         </div>
 
-        <Link href={path(`/product/${product.slug}`)} className="mt-1.5 sm:mt-2">
+        <Link
+          href={path(`/product/${product.slug}`)}
+          data-cursor="link"
+          className="mt-1.5 sm:mt-2"
+        >
           <h3
             dir="auto"
             className="line-clamp-2 font-display text-[15px] font-medium leading-snug text-chalk transition-colors group-hover:text-chalk/80 sm:text-[16px]"
@@ -143,6 +156,7 @@ export function ProductCard({
           type="button"
           onClick={add}
           disabled={soldOut}
+          data-cursor="cta"
           className={`btn mt-2.5 h-11 w-full rounded-btn px-2 text-[11px] disabled:cursor-not-allowed disabled:opacity-50 sm:mt-3 sm:px-4 sm:text-[12px] ${
             added ? "btn-ghost border-signal text-signal" : "btn-primary"
           }`}

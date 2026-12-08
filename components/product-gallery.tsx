@@ -109,6 +109,8 @@ export function ProductGallery({
               type="button"
               onClick={() => setLightbox(true)}
               onMouseEnter={() => setZoomed(true)}
+              data-cursor="product"
+              data-cursor-label={chrome.pdp.viewImage}
               className="absolute inset-0 h-full w-full cursor-zoom-in"
               aria-label={chrome.pdp.openLarge}
             >

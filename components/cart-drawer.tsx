@@ -83,6 +83,14 @@ export function CartDrawer() {
     [],
   );
 
+  // The cart is the one place the halo turns itself down: the pointer light must
+  // never compete with line items and the total.
+  useEffect(() => {
+    const html = document.documentElement;
+    html.toggleAttribute("data-cart-open", isOpen);
+    return () => html.removeAttribute("data-cart-open");
+  }, [isOpen]);
+
   function remove(line: CartLine) {
     removeLine(lineId(line));
     setUndoLine(line);

@@ -138,6 +138,7 @@ export function ProductPurchase({ product }: { product: Product }) {
             type="button"
             onClick={add}
             disabled={soldOut}
+            data-cursor="cta"
             className="btn btn-primary h-12 flex-1 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {soldOut
@@ -206,6 +207,7 @@ export function ProductPurchase({ product }: { product: Product }) {
             type="button"
             onClick={add}
             disabled={soldOut}
+            data-cursor="cta"
             className="btn btn-primary h-11 shrink-0 px-5 disabled:opacity-40"
           >
             {soldOut ? chrome.pdp.stockOut : chrome.pdp.addToBag}
